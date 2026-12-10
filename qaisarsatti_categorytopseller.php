@@ -3,7 +3,7 @@
  * Plugin Name: Qaisar Satti Category Top Seller
  * Plugin URI: https://store.qaisarsatti.com
  * Description: Get the top seller product collection by category.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Text Domain: Qaisar Satti Store
  * Author: Qaisar Satti
  * Author URI: https://store.qaisarsatti.com
@@ -88,17 +88,18 @@ $category = get_queried_object();
 
 						}
 
-					} 
-
-				?> 
+					}
+					wp_reset_postdata();
+				?>
 			</ul>
 		</div>
 	<?php
 }
  function qaisarsatti_categorytopseller($atts){	
  	$catas = '';
+ 	ob_start();
  	if($atts){
-	 	if($catas = $atts['cata'])
+	 	if($catas = ($atts['cata'] ?? ''))
 		{
 
 			$catas = explode(',', $catas);
@@ -151,15 +152,24 @@ $category = get_queried_object();
 
 									}
 
-								} 
-
-							?> 
+								}
+								wp_reset_postdata();
+							?>
 						</ul>
 					</div>
 				<?php }
 			}
 		}	
 	}
+	return ob_get_clean();
 }
 
 add_shortcode('qaisarsatti-categorytopseller', 'qaisarsatti_categorytopseller');
+
+// Compatible with WooCommerce order storage (HPOS) and the cart and checkout blocks.
+add_action( 'before_woocommerce_init', function () {
+	if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, true );
+	}
+} );
